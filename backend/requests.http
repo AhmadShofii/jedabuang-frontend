@@ -1,0 +1,51 @@
+### 1. GET semua barang
+GET http://localhost:3000/barang
+
+### 2. GET satu barang berdasarkan ID
+GET http://localhost:3000/barang/barang-001
+
+### 3. POST tambah barang baru
+POST http://localhost:3000/barang
+Content-Type: application/json
+
+{
+  "nama": "Kipas Angin Meja",
+  "kategori": "Elektronik",
+  "alasan": "Sudah punya pengganti yang lebih hemat listrik.",
+  "estimasiNilai": 120000,
+  "layakPakai": true
+}
+
+### 4. PATCH ubah status/data barang
+PATCH http://localhost:3000/barang/barang-001
+Content-Type: application/json
+
+{
+  "status": "Didonasikan"
+}
+
+### 5. DELETE hapus barang
+DELETE http://localhost:3000/barang/barang-002
+
+### 6. Uji Validasi Error (400 Bad Request)
+POST http://localhost:3000/barang
+Content-Type: application/json
+
+{
+  "nama": "AB",
+  "kategori": "SalahKategori",
+  "alasan": "Pendek"
+}
+
+### 7. Uji NotFoundException (404 Not Found)
+GET http://localhost:3000/barang/id-tidak-ada
+
+### 8. Uji ConflictException (409 Conflict - nama duplikat)
+POST http://localhost:3000/barang
+Content-Type: application/json
+
+{
+  "nama": "Jaket Denim",
+  "kategori": "Pakaian",
+  "alasan": "Duplikat untuk uji ConflictException."
+}

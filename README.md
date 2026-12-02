@@ -1,16 +1,40 @@
-# React + Vite
+# JedaBuang — Fullstack (React + NestJS)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplikasi **JedaBuang** membantu pengguna mencatat dan mempertimbangkan kembali barang-barang lama sebelum memutuskan untuk mendonasikan, menyimpan, atau membuangnya.
 
-Currently, two official plugins are available:
+## Struktur Proyek
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- `src/` — Frontend React + Vite
+- `backend/` — Backend NestJS (struktur MVC dengan resource `barang`, in-memory CRUD, DTO + `class-validator`, `ValidationPipe` global, serta `NotFoundException` & `ConflictException`)
+- `backend/requests.http` — Daftar request untuk pengujian endpoint menggunakan REST Client
 
-## React Compiler
+## Cara Menjalankan
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 1. Jalankan Backend (NestJS)
+```bash
+cd backend
+npm install
+npm run start:dev
+```
+Backend berjalan di `http://localhost:3000`.
 
-## Expanding the Oxlint configuration
+### 2. Jalankan Frontend (React + Vite)
+```bash
+npm install
+npm run dev
+```
+Frontend berjalan di `http://localhost:5173`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Endpoint API (`Barang`)
+
+| Method | Endpoint | Deskripsi |
+| --- | --- | --- |
+| `GET` | `/barang` | Mengambil semua data barang |
+| `GET` | `/barang/:id` | Mengambil satu barang berdasarkan ID |
+| `POST` | `/barang` | Menambahkan barang baru (validasi DTO) |
+| `PATCH` | `/barang/:id` | Mengubah data/status barang |
+| `DELETE` | `/barang/:id` | Menghapus barang |
+
+## Screenshot Pengujian
+
+Simpan screenshot pengujian REST Client dan alur frontend pada folder `docs/screenshots/` dan lampirkan di sini sebelum pengumpulan.

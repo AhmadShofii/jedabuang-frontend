@@ -1,7 +1,7 @@
 import BarangCard from "./BarangCard";
 import EmptyState from "./EmptyState";
 
-export default function BarangList({ barangList }) {
+export default function BarangList({ barangList, onUbahStatus, onHapus }) {
   return (
     <section className="list-section" id="daftar-barang">
       <div className="section-heading">
@@ -25,6 +25,8 @@ export default function BarangList({ barangList }) {
             <BarangCard
               key={barang.id}
               barang={barang}
+              onUbahStatus={onUbahStatus}
+              onHapus={onHapus}
             />
           ))}
         </div>
