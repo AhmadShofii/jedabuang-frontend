@@ -1,0 +1,38 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum KategoriBarang {
+  Elektronik
+  Pakaian
+  Buku
+  Perabot
+  Lainnya
+}
+
+enum StatusBarang {
+  Dipertimbangkan
+  Didonasikan
+  Dibuang
+  Disimpan
+}
+
+model Barang {
+  id           String         @id @default(uuid())
+  nama         String
+  namaKunci    String         @unique
+  kategori     KategoriBarang
+  alasan       String
+  tanggalMasuk String
+  status       StatusBarang   @default(Dipertimbangkan)
+  estimasiNilai Float         @default(0)
+  layakPakai   Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
