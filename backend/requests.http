@@ -1,3 +1,5 @@
+@token = PASTE_ACCESS_TOKEN_HERE
+
 ### 0. Registrasi user
 POST http://localhost:3000/auth/register
 Content-Type: application/json
@@ -7,13 +9,22 @@ Content-Type: application/json
   "password": "rahasia123"
 }
 
-### 0b. Login dan salin accessToken ke variabel token di bawah
+### 0b. Login, lalu tempel accessToken ke variabel @token di atas
 POST http://localhost:3000/auth/login
 Content-Type: application/json
 
 {
   "email": "mahasiswa@example.com",
   "password": "rahasia123"
+}
+
+### 0c. Buat draf barang dari deskripsi bebas (butuh token)
+POST http://localhost:3000/ai/draft-barang
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "description": "Headphone kabel lama masih berfungsi tetapi jarang dipakai karena sudah memakai earbuds."
 }
 
 ### 1. GET semua barang (privat)

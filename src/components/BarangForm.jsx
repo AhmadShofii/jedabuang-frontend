@@ -1,9 +1,32 @@
 import { useState } from "react";
 
-export default function BarangForm({ onTambah }) {
+export default function BarangForm({ onTambah, onBantuAI }) {
   const [nama, setNama] = useState("");
   const [kategori, setKategori] = useState("");
   const [alasan, setAlasan] = useState("");
+  const [deskripsiAi, setDeskripsiAi] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState("");
+  const [aiMessage, setAiMessage] = useState("");
+
+  async function handleBuatDraf(event) {
+    event.preventDefault();
+    setAiError("");
+    setAiMessage("");
+    setAiLoading(true);
+
+    try {
+      const draft = await onBantuAI(deskripsiAi);
+      setNama(draft.nama);
+      setKategori(draft.kategori);
+      setAlasan(draft.alasan);
+      setAiMessage("Draf terisi. Periksa dan edit sebelum menyimpan.");
+    } catch (error) {
+      setAiError(error.message || "Draf AI gagal dibuat. Coba lagi.");
+    } finally {
+      setAiLoading(false);
+    }
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -42,6 +65,32 @@ export default function BarangForm({ onTambah }) {
           Catat barang yang ingin kamu pertimbangkan kembali.
         </p>
       </div>
+
+      <form className="ai-draft-form" onSubmit={handleBuatDraf}>
+        <div className="form-group">
+          <label htmlFor="deskripsi-ai">Buat draf dengan AI (opsional)</label>
+          <textarea
+            id="deskripsi-ai"
+            rows="3"
+            minLength={10}
+            maxLength={500}
+            placeholder="Contoh: Kipas meja lama masih berfungsi, tapi jarang dipakai."
+            value={deskripsiAi}
+            onChange={(event) => setDeskripsiAi(event.target.value)}
+            required
+          />
+          <small>Maksimal 500 karakter. AI hanya mengisi draf, bukan menyimpan data.</small>
+        </div>
+        <button
+          type="submit"
+          className="submit-button ai-draft-button"
+          disabled={aiLoading}
+        >
+          {aiLoading ? "Membuat draf..." : "Bantu isi form dengan AI"}
+        </button>
+        {aiError && <p className="ai-error" role="alert">{aiError}</p>}
+        {aiMessage && <p className="ai-message" aria-live="polite">{aiMessage}</p>}
+      </form>
 
       <form onSubmit={handleSubmit} className="barang-form">
         <div className="form-row">

@@ -57,6 +57,8 @@ di dalam database PostgreSQL.
 - Registrasi dan login dengan password bcrypt serta JWT.
 - Memproteksi CRUD barang dan statistik menggunakan Bearer token.
 - Mengirim security headers melalui Helmet.
+- Mengubah deskripsi bebas menjadi draf barang dengan Groq AI.
+- Meminta pengguna memeriksa dan mengonfirmasi draf AI sebelum disimpan.
 - Tampilan responsif pada desktop dan mobile.
 
 ## Arsitektur Sistem
@@ -123,10 +125,11 @@ model utama bernama `Barang`.
 | GET | `/statistik/barang` | Menampilkan statistik barang |
 | POST | `/auth/register` | Membuat akun baru (password di-hash bcrypt) |
 | POST | `/auth/login` | Login dan memperoleh access token JWT |
+| POST | `/ai/draft-barang` | Membuat draf nama, kategori, dan alasan dari deskripsi |
 
 Seluruh endpoint `/barang` dan `/statistik/barang` bersifat privat dan
-membutuhkan header `Authorization: Bearer <token>`. Endpoint autentikasi
-tetap publik.
+membutuhkan header `Authorization: Bearer <token>`. Endpoint AI juga privat.
+Endpoint autentikasi tetap publik.
 
 ## Struktur Folder
 
@@ -206,10 +209,12 @@ Buat file `.env` pada folder backend dengan konfigurasi berikut:
 DATABASE_URL="postgresql://postgres:PASSWORD@localhost:5432/jedabuang_db?schema=public"
 PORT=3000
 JWT_SECRET="ganti-dengan-secret-acak-minimal-32-karakter"
+GROQ_API_KEY="isi-dengan-api-key-dari-console.groq.com"
 ```
 
 Atur `JWT_SECRET` dengan nilai acak minimal 32 karakter dan ganti PASSWORD
-dengan password PostgreSQL masing-masing. Jangan commit file `.env`.
+dengan password PostgreSQL masing-masing. Isi `GROQ_API_KEY` dengan key akun
+Groq masing-masing. Jangan commit file `.env` atau menaruh API key di frontend.
 
 ### 5. Migration Prisma
 
@@ -252,6 +257,23 @@ http://localhost:3000/barang
 Statistik barang (butuh token):
 
 http://localhost:3000/statistik/barang
+
+Draf barang AI (butuh token):
+
+```http
+POST http://localhost:3000/ai/draft-barang
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+
+{
+  "description": "Kipas meja lama masih berfungsi tetapi jarang dipakai."
+}
+```
+
+Hasil AI hanya mengisi draf form. Data baru disimpan setelah pengguna
+memeriksa atau mengeditnya lalu menekan tombol **Tambah Barang**. Rancangan
+trust boundary, mitigasi risiko LLM, dan daftar screenshot Pekan 13 ada di
+[docs/pekan-13-rancangan.md](docs/pekan-13-rancangan.md).
 
 ---
 

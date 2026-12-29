@@ -7,6 +7,7 @@ import BarangList from "./components/BarangList";
 import "./App.css";
 
 const API_URL = "http://localhost:3000/barang";
+const AI_API_URL = "http://localhost:3000/ai/draft-barang";
 
 export default function App() {
   const [token, setToken] = useState("");
@@ -54,6 +55,39 @@ export default function App() {
     setBarangList([]);
     setError("");
     setLoading(false);
+  }
+
+  async function handleBantuAI(description) {
+    let response;
+    try {
+      response = await fetch(AI_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ description }),
+      });
+    } catch {
+      throw new Error("Tidak dapat terhubung ke backend AI. Coba lagi nanti.");
+    }
+
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("Backend AI mengirim response yang tidak dapat dibaca.");
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        Array.isArray(data.message)
+          ? data.message.join(", ")
+          : data.message || "Draf AI gagal dibuat.",
+      );
+    }
+
+    return data;
   }
 
   async function handleTambahBarang(barangBaru) {
@@ -151,7 +185,10 @@ export default function App() {
             </div>
             <DashboardSummary barangList={barangList} />
 
-            <BarangForm onTambah={handleTambahBarang} />
+            <BarangForm
+              onTambah={handleTambahBarang}
+              onBantuAI={handleBantuAI}
+            />
 
             {error && (
               <p style={{ color: "#b91c1c", marginBottom: "1rem" }}>{error}</p>
