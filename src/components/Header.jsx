@@ -1,7 +1,8 @@
 const icon = (name) =>
   `https://api.iconify.design/lucide/${name}.svg?color=%23344B3E`;
 
-export default function Header() {
+export default function Header({ isAuthenticated }) {
+  const target = isAuthenticated ? "#tambah-barang" : "#auth-section";
   return (
     <>
       <header className="site-header">
@@ -21,13 +22,16 @@ export default function Header() {
               Beranda
             </a>
 
-            <a href="#tambah-barang" className="nav-link">
-              Tambah Barang
-            </a>
-
-            <a href="#daftar-barang" className="nav-link">
-              Daftar Barang
-            </a>
+            {isAuthenticated && (
+              <>
+                <a href="#tambah-barang" className="nav-link">
+                  Tambah Barang
+                </a>
+                <a href="#daftar-barang" className="nav-link">
+                  Daftar Barang
+                </a>
+              </>
+            )}
           </nav>
 
         </div>
@@ -53,8 +57,8 @@ export default function Header() {
               Beri sedikit waktu untuk mempertimbangkannya kembali.
             </p>
 
-            <a href="#tambah-barang" className="hero-button">
-              Mulai Catat Barang
+            <a href={target} className="hero-button">
+              {isAuthenticated ? "Mulai Catat Barang" : "Login untuk Memulai"}
               <img src={icon("arrow-up-right")} alt="" />
             </a>
           </div>

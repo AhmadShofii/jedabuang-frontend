@@ -54,6 +54,9 @@ di dalam database PostgreSQL.
 - Menghapus barang.
 - Menampilkan jumlah barang berdasarkan status.
 - Menyimpan data secara permanen.
+- Registrasi dan login dengan password bcrypt serta JWT.
+- Memproteksi CRUD barang dan statistik menggunakan Bearer token.
+- Mengirim security headers melalui Helmet.
 - Tampilan responsif pada desktop dan mobile.
 
 ## Arsitektur Sistem
@@ -118,6 +121,12 @@ model utama bernama `Barang`.
 | PATCH | `/barang/:id` | Mengubah data barang |
 | DELETE | `/barang/:id` | Menghapus barang |
 | GET | `/statistik/barang` | Menampilkan statistik barang |
+| POST | `/auth/register` | Membuat akun baru (password di-hash bcrypt) |
+| POST | `/auth/login` | Login dan memperoleh access token JWT |
+
+Seluruh endpoint `/barang` dan `/statistik/barang` bersifat privat dan
+membutuhkan header `Authorization: Bearer <token>`. Endpoint autentikasi
+tetap publik.
 
 ## Struktur Folder
 
@@ -196,9 +205,11 @@ Buat file `.env` pada folder backend dengan konfigurasi berikut:
 ```env
 DATABASE_URL="postgresql://postgres:PASSWORD@localhost:5432/jedabuang_db?schema=public"
 PORT=3000
+JWT_SECRET="ganti-dengan-secret-acak-minimal-32-karakter"
 ```
 
-Ganti PASSWORD dengan password PostgreSQL masing-masing.
+Atur `JWT_SECRET` dengan nilai acak minimal 32 karakter dan ganti PASSWORD
+dengan password PostgreSQL masing-masing. Jangan commit file `.env`.
 
 ### 5. Migration Prisma
 
@@ -219,13 +230,26 @@ Backend dapat diakses melalui:
 
 http://localhost:3000
 
-### 7. Pengujian API
+### 7. Auth dan keamanan Pekan 11
 
-Data barang:
+Password disimpan sebagai hash bcrypt, token JWT diverifikasi oleh guard
+pada endpoint privat, dan Helmet memasang security header. ORM Prisma
+menggunakan query berparameter untuk mengurangi risiko SQL Injection;
+render teks React melakukan escaping standar untuk mengurangi risiko XSS.
+Penjelasan dan daftar screenshot yang masih perlu diambil tersedia di
+[docs/pekan-11.md](docs/pekan-11.md).
+
+### 8. Pengujian API
+
+Registrasi dan login dilakukan melalui halaman frontend atau endpoint
+`POST /auth/register` dan `POST /auth/login`. Untuk menguji endpoint privat
+langsung, kirim header `Authorization: Bearer <accessToken>`.
+
+Data barang (butuh token):
 
 http://localhost:3000/barang
 
-Statistik barang:
+Statistik barang (butuh token):
 
 http://localhost:3000/statistik/barang
 

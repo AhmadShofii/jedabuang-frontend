@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Header from "./components/Header";
+import AuthPanel from "./components/AuthPanel";
 import DashboardSummary from "./components/DashboardSummary";
 import BarangForm from "./components/BarangForm";
 import BarangList from "./components/BarangList";
@@ -8,15 +9,21 @@ import "./App.css";
 const API_URL = "http://localhost:3000/barang";
 
 export default function App() {
+  const [token, setToken] = useState("");
   const [barangList, setBarangList] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!token) return;
+    const controller = new AbortController();
+
     async function fetchBarang() {
       try {
-        setLoading(true);
-        const res = await fetch(API_URL);
+        const res = await fetch(API_URL, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        });
         if (!res.ok) {
           throw new Error("Gagal mengambil data barang dari server.");
         }
@@ -24,20 +31,39 @@ export default function App() {
         setBarangList(data);
         setError("");
       } catch (err) {
-        setError(err.message || "Terjadi kesalahan koneksi ke backend.");
+        if (err.name !== "AbortError") {
+          setError(err.message || "Terjadi kesalahan koneksi ke backend.");
+        }
       } finally {
         setLoading(false);
       }
     }
 
     fetchBarang();
-  }, []);
+    return () => controller.abort();
+  }, [token]);
+
+  function handleAuthenticated(accessToken) {
+    setError("");
+    setLoading(true);
+    setToken(accessToken);
+  }
+
+  function handleLogout() {
+    setToken("");
+    setBarangList([]);
+    setError("");
+    setLoading(false);
+  }
 
   async function handleTambahBarang(barangBaru) {
     try {
       const res = await fetch(API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           nama: barangBaru.nama,
           kategori: barangBaru.kategori,
@@ -66,7 +92,10 @@ export default function App() {
     try {
       const res = await fetch(`${API_URL}/${id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ status: statusBaru }),
       });
 
@@ -88,6 +117,7 @@ export default function App() {
     try {
       const res = await fetch(`${API_URL}/${id}`, {
         method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (!res.ok) {
@@ -106,25 +136,37 @@ export default function App() {
 
   return (
     <>
-      <Header />
+      <Header isAuthenticated={Boolean(token)} />
 
       <main className="container main-content">
-        <DashboardSummary barangList={barangList} />
-
-        <BarangForm onTambah={handleTambahBarang} />
-
-        {error && (
-          <p style={{ color: "#b91c1c", marginBottom: "1rem" }}>{error}</p>
-        )}
-
-        {loading ? (
-          <p>Memuat daftar barang...</p>
+        {!token ? (
+          <AuthPanel onAuthenticated={handleAuthenticated} />
         ) : (
-          <BarangList
-            barangList={barangList}
-            onUbahStatus={handleUbahStatus}
-            onHapus={handleHapusBarang}
-          />
+          <>
+            <div className="session-bar">
+              <span>Anda login dan dapat mengelola data barang.</span>
+              <button type="button" onClick={handleLogout}>
+                Logout
+              </button>
+            </div>
+            <DashboardSummary barangList={barangList} />
+
+            <BarangForm onTambah={handleTambahBarang} />
+
+            {error && (
+              <p style={{ color: "#b91c1c", marginBottom: "1rem" }}>{error}</p>
+            )}
+
+            {loading ? (
+              <p>Memuat daftar barang...</p>
+            ) : (
+              <BarangList
+                barangList={barangList}
+                onUbahStatus={handleUbahStatus}
+                onHapus={handleHapusBarang}
+              />
+            )}
+          </>
         )}
       </main>
 

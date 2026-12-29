@@ -6,12 +6,15 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { BarangService } from './barang.service.js';
 import { CreateBarangDto } from './dto/create-barang.dto.js';
 import { UpdateBarangDto } from './dto/update-barang.dto.js';
 
 @Controller('barang')
+@UseGuards(JwtAuthGuard)
 export class BarangController {
   constructor(private readonly barangService: BarangService) {}
 

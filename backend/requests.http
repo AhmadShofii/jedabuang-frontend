@@ -1,12 +1,33 @@
-### 1. GET semua barang
+### 0. Registrasi user
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  "email": "mahasiswa@example.com",
+  "password": "rahasia123"
+}
+
+### 0b. Login dan salin accessToken ke variabel token di bawah
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "mahasiswa@example.com",
+  "password": "rahasia123"
+}
+
+### 1. GET semua barang (privat)
 GET http://localhost:3000/barang
+Authorization: Bearer {{token}}
 
-### 2. GET satu barang berdasarkan ID
+### 2. GET satu barang berdasarkan ID (privat)
 GET http://localhost:3000/barang/barang-001
+Authorization: Bearer {{token}}
 
-### 3. POST tambah barang baru
+### 3. POST tambah barang baru (privat)
 POST http://localhost:3000/barang
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "nama": "Kipas Angin Meja",
@@ -16,16 +37,18 @@ Content-Type: application/json
   "layakPakai": true
 }
 
-### 4. PATCH ubah status/data barang
+### 4. PATCH ubah status/data barang (privat)
 PATCH http://localhost:3000/barang/barang-001
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "status": "Didonasikan"
 }
 
-### 5. DELETE hapus barang
+### 5. DELETE hapus barang (privat)
 DELETE http://localhost:3000/barang/barang-002
+Authorization: Bearer {{token}}
 
 ### 6. Uji Validasi Error (400 Bad Request)
 POST http://localhost:3000/barang
